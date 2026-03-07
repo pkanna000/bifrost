@@ -1,44 +1,76 @@
 ---
 title: "Cursor"
-description: "Use Cursor IDE with Bifrost to route AI requests through any provider with built-in observability and governance."
+description: "Add Bifrost as a custom model in Cursor, configure MCP tools, and use virtual keys for team access control."
 icon: "arrow-pointer"
 ---
 
-[Cursor](https://cursor.com) is an AI-powered code editor built on VS Code, with integrated chat, inline editing, and agent capabilities.
+[Cursor](https://cursor.com) is an AI-powered IDE that supports OpenAI-compatible APIs and MCP (Model Context Protocol). By connecting Cursor to Bifrost, you get access to any provider/model in your Bifrost configuration, plus MCP tools and governance features like virtual keys.
 
 ![Setting up Bifrost for Cursor](/media/ides/cursor-add-custom-model-1.png)
 
-## Setup
+## Add Bifrost as a Custom Model
 
-1. **Open Cursor Settings**
+### 1. Open Model Settings
 
-   Press <key>Cmd</key>+<key>,</key> (macOS) or <key>Ctrl</key>+<key>,</key> (Windows/Linux) and navigate to **Models**.
+Go to **Settings** → **Models** → **Add Model** (or **Add OpenAI-compatible model**).
 
-2. **Enter your API key**
+![Add custom model step 1](/media/ides/cursor-add-custom-model-1.png)
 
-   In the **OpenAI API Key** field, enter your Bifrost virtual key or provider API key.
+### 2. Configure the Endpoint
 
-3. **Override the base URL**
+Enter your Bifrost gateway URL with the `/openai` path:
 
-   Toggle **Override OpenAI Base URL** to ON and enter your Bifrost endpoint:
+- **Base URL**: `http://localhost:8080/openai` (or your Bifrost host, e.g. `https://bifrost.yourcompany.com/openai`)
+- **API Key**: Your Bifrost virtual key if authentication is enabled; otherwise use `dummy` or leave empty
 
-   ```
-   http://localhost:8080/openai
-   ```
+![Add custom model step 2](/media/ides/cursor-add-custom-model-2.png)
 
-   For deployed instances, use your Bifrost deployment URL (e.g., `https://bifrost.example.com/openai`).
+### 3. Select Models
 
-4. **Add custom models** (optional)
+Choose which Bifrost models to expose in Cursor. Use Bifrost model IDs in `provider/model` format (e.g. `openai/gpt-5`, `anthropic/claude-sonnet-4-5-20250929`).
 
-   Type a model name in the **Add or search model** field using the `provider/model-name` format:
+![Custom model configuration](/media/ides/cursor-add-custom-model-4-custom-model.png)
 
-   ![Adding a custom model in Cursor](/media/ides/cursor-add-custom-model-4-custom-model.png)
+<Tip>
+Ensure the models you add are configured in Bifrost. See [Provider Configuration](/quickstart/gateway/provider-configuration) for setup details.
+</Tip>
 
-   Examples: `anthropic/claude-sonnet-4-5-20250929`, `openai/gpt-5`, `gemini/gemini-2.5-pro`
+## Custom Modes with Virtual Keys
 
-## Using Virtual Keys
+For team deployments, create a **Custom Mode** that uses a Bifrost virtual key. This lets you enforce usage limits, budgets, and MCP tool access per team or environment.
 
-Bifrost [Virtual Keys](/features/governance/virtual-keys) can be used as the OpenAI API Key in Cursor. Virtual keys let you enforce budgets, rate limits, and provider access controls for each user or team.
+1. Go to **Settings** → **Modes** → **Add Custom Mode**
+2. Configure the mode to use your Bifrost custom model
+3. Set the **API Key** to your Bifrost virtual key
+
+Each virtual key can have its own MCP tool permissions, budgets, and routing rules. See [Virtual Keys](/features/governance/virtual-keys) for configuration.
+
+## MCP Server Integration
+
+Cursor supports MCP, so you can connect it to Bifrost's MCP server to access all tools configured in Bifrost.
+
+### Add Bifrost MCP Server
+
+1. Go to **Settings** → **MCP** → **Add Server**
+2. Configure the server to connect to: `http://localhost:8080/mcp` (or your Bifrost host + `/mcp`)
+
+If Bifrost has virtual key authentication enabled, add the Authorization header:
+
+```
+Authorization: Bearer your-bifrost-virtual-key
+```
+
+Cursor will only have access to the MCP tools permitted by that virtual key's configuration.
+
+### Tool Access Control
+
+Control which tools each Cursor user or mode can access:
+
+- Create a Virtual Key for each team or environment
+- Configure which MCP servers and tools the key can access in the Bifrost dashboard
+- Bifrost enforces these permissions automatically
+
+For full MCP setup and filtering options, see [MCP Gateway URL](/mcp/gateway-url).
 
 ## Model Selection
 
@@ -71,3 +103,7 @@ Non-native models **must support tool use** for Cursor's agent mode and inline e
 <Note>
 Cursor's "Override OpenAI Base URL" is a global setting that applies to all OpenAI-compatible models. This works well with Bifrost since Bifrost handles routing to the correct provider based on the model name.
 </Note>
+
+## Observability
+
+All Cursor requests through Bifrost are logged. Monitor them at `http://localhost:8080/logs` — filter by provider, model, or search through conversation content.
