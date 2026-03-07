@@ -376,8 +376,8 @@ func ToAnthropicChatRequest(ctx *schemas.BifrostContext, bifrostReq *schemas.Bif
 
 			// Set content
 			if len(content) == 1 && content[0].Type == AnthropicContentBlockTypeText {
-				// Single text content can be string
-				anthropicMsg.Content = AnthropicContent{ContentStr: content[0].Text}
+				// Always use ContentBlocks for consistent array serialization
+				anthropicMsg.Content = AnthropicContent{ContentBlocks: content}
 			} else if len(content) > 0 {
 				// Multiple content blocks
 				anthropicMsg.Content = AnthropicContent{ContentBlocks: content}

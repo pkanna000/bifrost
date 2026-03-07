@@ -215,6 +215,14 @@ func ToOpenAIResponsesRequest(bifrostReq *schemas.BifrostResponsesRequest) *Open
 				// Clear reasoning_effort for non-grok-3-mini xAI reasoning models
 				req.ResponsesParameters.Reasoning.Effort = nil
 			}
+
+			// Handle OpenAI-specific parameter filtering
+			// Only o1/o3 series models support reasoning.effort
+			// Regular models like gpt-4o, gpt-4, gpt-3.5-turbo don't support it
+			if bifrostReq.Provider == schemas.OpenAI && !isOpenAIReasoningModel(bifrostReq.Model) {
+				// Clear reasoning for non-reasoning OpenAI models to avoid API errors
+				req.ResponsesParameters.Reasoning = nil
+			}
 		}
 
 		// Filter out tools that OpenAI doesn't support
@@ -299,4 +307,38 @@ func (resp *OpenAIResponsesRequest) filterUnsupportedTools() {
 		}
 	}
 	resp.Tools = filteredTools
+}
+
+// isOpenAIReasoningModel checks if the given model is an OpenAI reasoning model
+// that supports the reasoning.effort parameter.
+// OpenAI reasoning models include o1, o3 series (o1, o1-mini, o1-preview, o3, o3-mini, etc.)
+// TODO we need to find a better way to check if a model is an OpenAI reasoning model
+func isOpenAIReasoningModel(model string) bool {
+	modelLower := strings.ToLower(model)
+	// Check for o1 or o3 series models
+	// Match patterns like: o1, o1-mini, o1-preview, o3, o3-mini, etc.
+	// Also match gpt-oss models which support reasoning
+	if strings.Contains(modelLower, "gpt-oss") {
+		return true
+	}
+	// Check for o1/o3 series - these are reasoning models
+	// The pattern matches "o1" or "o3" followed by end of string, hyphen, or underscore
+	for _, prefix := range []string{"o1", "o3"} {
+		if strings.HasPrefix(modelLower, prefix) {
+			// Check if it's exactly the prefix or followed by a separator
+			if len(modelLower) == len(prefix) ||
+				modelLower[len(prefix)] == '-' ||
+				modelLower[len(prefix)] == '_' {
+				return true
+			}
+		}
+		// Also check for models like "openai-o1-mini" where prefix is not at start
+		if strings.Contains(modelLower, "-"+prefix+"-") ||
+			strings.Contains(modelLower, "_"+prefix+"_") ||
+			strings.HasSuffix(modelLower, "-"+prefix) ||
+			strings.HasSuffix(modelLower, "_"+prefix) {
+			return true
+		}
+	}
+	return false
 }
