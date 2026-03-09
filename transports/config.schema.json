@@ -1939,8 +1939,27 @@
           "type": "integer",
           "minimum": 0,
           "description": "Maximum retry backoff in milliseconds"
+        },
+        "insecure_skip_verify": {
+          "type": "boolean",
+          "description": "Disable TLS certificate verification for provider connections. This bypasses server certificate validation and should be used only as a last resort when a trusted CA chain cannot be configured. Prefer ca_cert_pem for self-signed or private CA deployments."
+        },
+        "ca_cert_pem": {
+          "type": "string",
+          "description": "PEM-encoded CA certificate to trust for provider endpoint connections (e.g. self-signed or internal CA)"
         }
       },
+      "allOf": [
+        {
+          "not": {
+            "properties": {
+              "insecure_skip_verify": { "const": true },
+              "ca_cert_pem": { "type": "string", "minLength": 1 }
+            },
+            "required": ["insecure_skip_verify", "ca_cert_pem"]
+          }
+        }
+      ],
       "additionalProperties": false
     },
     "concurrency_config": {
