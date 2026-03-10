@@ -5,6 +5,7 @@ import { Markdown } from "@/components/ui/markdown";
 import { useCallback, useEffect, useRef, useState } from "react";
 import MessageRoleSwitcher from "./messageRoleSwitcher";
 import { fileToAttachment } from "../../utils/attachment";
+import { RichTextarea } from "@/components/ui/custom/richTextarea";
 
 export function UserMessageView({
 	message,
@@ -174,10 +175,11 @@ export function UserMessageView({
 
 			<div>
 				{editMode ? (
-					<Textarea
+					<RichTextarea
 						autoFocus
 						value={content}
 						className="text-muted-foreground dark:bg-transparent min-h-[20px] resize-none rounded-none border-0 bg-transparent p-0 text-sm shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+						textAreaClassName="rounded-none p-0 border-none"
 						disabled={disabled}
 						onChange={(e) => {
 							const clone = message.clone();
@@ -187,6 +189,23 @@ export function UserMessageView({
 						onBlur={() => {
 							if (content.trim().length > 0) setEditMode(false);
 						}}
+						highlightPatterns={[
+							{
+								pattern: /{{.*?}}/g,
+								className: "outline-content-brand-light text-sm cursor-pointer bg-green-500/20",
+								validate: (part) => {
+									return (
+										part.startsWith?.("{{") &&
+										part.endsWith?.("}}") &&
+										!part.slice(2, -2).includes("{") &&
+										!part.slice(2, -2).includes("}") &&
+										!part.slice(2, -2).includes("'") &&
+										!part.slice(2, -2).includes('"')
+									);
+								},
+								enableVariableClickEdit: true,
+							},
+						]}
 					/>
 				) : isEmpty && messageAttachments.length === 0 ? (
 					<div className="text-muted-foreground min-h-[20px] text-sm italic">Enter user message...</div>

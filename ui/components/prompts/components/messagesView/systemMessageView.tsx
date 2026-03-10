@@ -4,6 +4,7 @@ import { PencilIcon, XIcon } from "lucide-react";
 import { Markdown } from "@/components/ui/markdown";
 import { useEffect, useRef, useState } from "react";
 import MessageRoleSwitcher from "./messageRoleSwitcher";
+import { RichTextarea } from "@/components/ui/custom/richTextarea";
 
 export function SystemMessageView({
 	message,
@@ -57,10 +58,11 @@ export function SystemMessageView({
 
 			<div>
 				{editMode ? (
-					<Textarea
+					<RichTextarea
 						autoFocus
 						value={content}
 						className="text-muted-foreground dark:bg-transparent min-h-[20px] resize-none rounded-none border-0 bg-transparent p-0 text-sm shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+						textAreaClassName="rounded-none p-0 border-none"
 						disabled={disabled}
 						onChange={(e) => {
 							const clone = message.clone();
@@ -70,6 +72,23 @@ export function SystemMessageView({
 						onBlur={() => {
 							if (content.trim().length > 0) setEditMode(false);
 						}}
+						highlightPatterns={[
+							{
+								pattern: /{{.*?}}/g,
+								className: "outline-content-brand-light text-sm cursor-pointer bg-green-500/20",
+								validate: (part) => {
+									return (
+										part.startsWith?.("{{") &&
+										part.endsWith?.("}}") &&
+										!part.slice(2, -2).includes("{") &&
+										!part.slice(2, -2).includes("}") &&
+										!part.slice(2, -2).includes("'") &&
+										!part.slice(2, -2).includes('"')
+									);
+								},
+								enableVariableClickEdit: true,
+							},
+						]}
 					/>
 				) : isEmpty ? (
 					<div className="text-muted-foreground min-h-[20px] text-sm italic">Enter system message...</div>

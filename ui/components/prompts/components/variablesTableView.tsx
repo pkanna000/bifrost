@@ -1,0 +1,57 @@
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import type { VariableMap } from "@/lib/message";
+import { useCallback, useMemo } from "react";
+
+export function VariablesTableView({
+	variables,
+	onChange,
+}: {
+	variables: VariableMap;
+	onChange: React.Dispatch<React.SetStateAction<VariableMap>>;
+}) {
+	const entries = useMemo(() => Object.entries(variables), [variables]);
+
+	const handleValueChange = useCallback(
+		(name: string, value: string) => {
+			onChange((prev) => ({ ...prev, [name]: value }));
+		},
+		[onChange],
+	);
+
+	return (
+		<div className="flex flex-col gap-3">
+			<Label className="text-muted-foreground text-xs font-medium uppercase">Variables</Label>
+			<p className="text-muted-foreground text-xs">
+				Detected from <code className="bg-muted rounded px-1">{"{{ }}"}</code> syntax in messages. Values are substituted at runtime.
+			</p>
+			<div className="border-border overflow-hidden rounded-md border">
+				<table className="w-full text-sm">
+					<thead>
+						<tr className="bg-muted/50 border-border border-b">
+							<th className="text-muted-foreground px-3 py-1.5 text-left text-xs font-medium">Variable</th>
+							<th className="text-muted-foreground px-3 py-1.5 text-left text-xs font-medium">Value</th>
+						</tr>
+					</thead>
+					<tbody>
+						{entries.map(([name, value]) => (
+							<tr key={name} className="border-border border-b last:border-b-0">
+								<td className="px-3 py-1.5">
+									<code className="text-xs">{name}</code>
+								</td>
+								<td className="py-1">
+									<Input
+										value={value}
+										onChange={(e) => handleValueChange(name, e.target.value)}
+										placeholder={`Enter ${name}`}
+										className="h-7 border-none text-xs shadow-none focus-visible:ring-0"
+									/>
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	);
+}
