@@ -244,8 +244,10 @@ func (r *BudgetResolver) EvaluateVirtualKeyRequest(ctx *schemas.BifrostContext, 
 					includeOnlyKeys = append(includeOnlyKeys, dbKey.KeyID)
 				}
 				ctx.SetValue(schemas.BifrostContextKeyGovernanceIncludeOnlyKeys, includeOnlyKeys)
+			} else {
+				// AllowAllKeys == true: explicitly clear any previous filter, all keys are available
+				ctx.SetValue(schemas.BifrostContextKeyGovernanceIncludeOnlyKeys, nil)
 			}
-			// AllowAllKeys == true: no filter set, all keys are available
 			break
 		}
 	}
@@ -317,8 +319,10 @@ func (r *BudgetResolver) EvaluateVirtualKeyFiltering(ctx *schemas.BifrostContext
 					includeOnlyKeys = append(includeOnlyKeys, dbKey.KeyID)
 				}
 				ctx.SetValue(schemas.BifrostContextKeyGovernanceIncludeOnlyKeys, includeOnlyKeys)
+			} else {
+				// AllowAllKeys == true: explicitly clear any previous filter, all keys are available
+				ctx.SetValue(schemas.BifrostContextKeyGovernanceIncludeOnlyKeys, nil)
 			}
-			// AllowAllKeys == true: no filter set, all keys are available
 			break
 		}
 	}

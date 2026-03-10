@@ -687,8 +687,6 @@ export default function VirtualKeySheet({ virtualKey, teams, customers, onSave, 
 																			provider: key.provider,
 																		}));
 
-																if (providerKeys.length === 0) return null;
-
 																return (
 																	<div className="mx-0.5 space-y-2">
 																		<Label className="text-sm font-medium">Allowed Keys</Label>
@@ -969,7 +967,7 @@ export default function VirtualKeySheet({ virtualKey, teams, customers, onSave, 
 																			{
 																				label: "Allow All Tools",
 																				value: "*",
-																				description: "Allow all current and future tools (including dynamically fetched ones)",
+																				description: "Allow all current and future tools",
 																			},
 																			...[...availableTools, ...enabledToolsByConfig]
 																				.filter((tool, index, arr) => arr.findIndex((t) => t.name === tool.name) === index)
