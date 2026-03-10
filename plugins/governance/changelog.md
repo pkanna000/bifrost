@@ -1,1 +1,2 @@
+- feat: migrate VK provider config allowed keys to deny-by-default — empty keys now blocks all, AllowAllKeys=true allows all; resolver sets empty includeOnlyKeys slice to enforce deny when no keys configured
 - feat: enforce VK MCPConfigs as an execution-time allow-list — empty MCPConfigs denies all MCP tools, non-empty validates each tool in both PreMCPHook and evaluateGovernanceRequest; respects mcp_disable_auto_tool_inject toggle and skips auto-injection header when caller already set it
